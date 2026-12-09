@@ -92,5 +92,6 @@ public class PanzioDbContext : DbContext
                 t.HasCheckConstraint("CK_Review_Rating", "\"Rating\" BETWEEN 1 AND 5");
             });
         });
+        SeedData.Seed(modelBuilder);
     }
 }

@@ -65,6 +65,128 @@ namespace PanzioWebAPI.Migrations
 
                             t.HasCheckConstraint("CK_Booking_TotalPrice", "\"TotalPrice\" >= 0");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CheckIn = new DateOnly(2026, 6, 1),
+                            CheckOut = new DateOnly(2026, 6, 4),
+                            CreatedAt = new DateTime(2026, 5, 10, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 1,
+                            NumberOfGuests = 1,
+                            RoomId = 1,
+                            Status = "kijelentkezett",
+                            TotalPrice = 36000.0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CheckIn = new DateOnly(2026, 6, 5),
+                            CheckOut = new DateOnly(2026, 6, 10),
+                            CreatedAt = new DateTime(2026, 5, 12, 12, 30, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 2,
+                            NumberOfGuests = 3,
+                            RoomId = 3,
+                            Status = "kijelentkezett",
+                            TotalPrice = 125000.0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CheckIn = new DateOnly(2026, 6, 15),
+                            CheckOut = new DateOnly(2026, 6, 18),
+                            CreatedAt = new DateTime(2026, 5, 20, 9, 15, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 3,
+                            NumberOfGuests = 5,
+                            RoomId = 7,
+                            Status = "kijelentkezett",
+                            TotalPrice = 120000.0
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CheckIn = new DateOnly(2026, 7, 1),
+                            CheckOut = new DateOnly(2026, 7, 5),
+                            CreatedAt = new DateTime(2026, 6, 1, 15, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 4,
+                            NumberOfGuests = 4,
+                            RoomId = 4,
+                            Status = "kijelentkezett",
+                            TotalPrice = 100000.0
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CheckIn = new DateOnly(2026, 7, 10),
+                            CheckOut = new DateOnly(2026, 7, 12),
+                            CreatedAt = new DateTime(2026, 6, 15, 8, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 5,
+                            NumberOfGuests = 1,
+                            RoomId = 2,
+                            Status = "kijelentkezett",
+                            TotalPrice = 24000.0
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CheckIn = new DateOnly(2026, 12, 8),
+                            CheckOut = new DateOnly(2026, 12, 12),
+                            CreatedAt = new DateTime(2026, 11, 20, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 1,
+                            NumberOfGuests = 4,
+                            RoomId = 8,
+                            Status = "bejelentkezett",
+                            TotalPrice = 160000.0
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CheckIn = new DateOnly(2026, 12, 20),
+                            CheckOut = new DateOnly(2026, 12, 27),
+                            CreatedAt = new DateTime(2026, 11, 25, 13, 20, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 2,
+                            NumberOfGuests = 4,
+                            RoomId = 5,
+                            Status = "megerősített",
+                            TotalPrice = 175000.0
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CheckIn = new DateOnly(2026, 12, 15),
+                            CheckOut = new DateOnly(2026, 12, 17),
+                            CreatedAt = new DateTime(2026, 12, 1, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 3,
+                            NumberOfGuests = 1,
+                            RoomId = 1,
+                            Status = "függő",
+                            TotalPrice = 24000.0
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CheckIn = new DateOnly(2026, 12, 22),
+                            CheckOut = new DateOnly(2026, 12, 29),
+                            CreatedAt = new DateTime(2026, 11, 28, 11, 10, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 4,
+                            NumberOfGuests = 2,
+                            RoomId = 3,
+                            Status = "lemondott",
+                            TotalPrice = 175000.0
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CheckIn = new DateOnly(2027, 1, 5),
+                            CheckOut = new DateOnly(2027, 1, 8),
+                            CreatedAt = new DateTime(2026, 12, 3, 9, 45, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 5,
+                            NumberOfGuests = 3,
+                            RoomId = 7,
+                            Status = "megerősített",
+                            TotalPrice = 120000.0
+                        });
                 });
 
             modelBuilder.Entity("PanzioWebAPI.Models.Guest", b =>
@@ -97,6 +219,47 @@ namespace PanzioWebAPI.Migrations
                         .IsUnique();
 
                     b.ToTable("Guests");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "kovacs.anna@example.com",
+                            Name = "Kovács Anna",
+                            Phone = "+36301234567",
+                            RegisteredAt = new DateTime(2025, 1, 10, 9, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Email = "nagy.peter@example.com",
+                            Name = "Nagy Péter",
+                            Phone = "+36202345678",
+                            RegisteredAt = new DateTime(2025, 2, 3, 14, 30, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Email = "szabo.eszter@example.com",
+                            Name = "Szabó Eszter",
+                            RegisteredAt = new DateTime(2025, 3, 15, 11, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Email = "toth.gabor@example.com",
+                            Name = "Tóth Gábor",
+                            Phone = "+36709876543",
+                            RegisteredAt = new DateTime(2025, 4, 22, 16, 45, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Email = "horvath.lilla@example.com",
+                            Name = "Horváth Lilla",
+                            Phone = "+36301112233",
+                            RegisteredAt = new DateTime(2025, 5, 30, 8, 15, 0, 0, DateTimeKind.Unspecified)
+                        });
                 });
 
             modelBuilder.Entity("PanzioWebAPI.Models.Review", b =>
@@ -126,6 +289,39 @@ namespace PanzioWebAPI.Migrations
                     b.ToTable("Reviews", t =>
                         {
                             t.HasCheckConstraint("CK_Review_Rating", "\"Rating\" BETWEEN 1 AND 5");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BookingId = 1,
+                            Comment = "Csendes, tiszta szoba, nagyon kedves személyzet.",
+                            CreatedAt = new DateTime(2026, 6, 5, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 5
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BookingId = 2,
+                            Comment = "Jó elhelyezés családnak, a reggeli kicsit kevés volt.",
+                            CreatedAt = new DateTime(2026, 6, 11, 18, 30, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 4
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BookingId = 3,
+                            Comment = "Gyönyörű apartman, a terasz fantasztikus.",
+                            CreatedAt = new DateTime(2026, 6, 19, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 5
+                        },
+                        new
+                        {
+                            Id = 4,
+                            BookingId = 4,
+                            CreatedAt = new DateTime(2026, 7, 6, 20, 15, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 3
                         });
                 });
 
@@ -157,6 +353,72 @@ namespace PanzioWebAPI.Migrations
                     b.HasIndex("RoomTypeId");
 
                     b.ToTable("Rooms");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Floor = 1,
+                            IsActive = true,
+                            Number = "101",
+                            RoomTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Floor = 1,
+                            IsActive = true,
+                            Number = "102",
+                            RoomTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Floor = 1,
+                            IsActive = true,
+                            Number = "103",
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Floor = 2,
+                            IsActive = true,
+                            Number = "201",
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Floor = 2,
+                            IsActive = true,
+                            Number = "202",
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Floor = 2,
+                            IsActive = false,
+                            Number = "203",
+                            RoomTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Floor = 3,
+                            IsActive = true,
+                            Number = "301",
+                            RoomTypeId = 3
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Floor = 3,
+                            IsActive = true,
+                            Number = "302",
+                            RoomTypeId = 3
+                        });
                 });
 
             modelBuilder.Entity("PanzioWebAPI.Models.RoomType", b =>
@@ -190,6 +452,32 @@ namespace PanzioWebAPI.Migrations
                             t.HasCheckConstraint("CK_RoomType_Capacity", "\"Capacity\" BETWEEN 1 AND 10");
 
                             t.HasCheckConstraint("CK_RoomType_PricePerNight", "\"PricePerNight\" > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Capacity = 1,
+                            Description = "Kényelmes egyágyas szoba egy főre.",
+                            Name = "Egyágyas",
+                            PricePerNight = 12000.0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Capacity = 4,
+                            Description = "Tágas szoba családoknak, két külön hálótérrel.",
+                            Name = "Családi",
+                            PricePerNight = 25000.0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Capacity = 6,
+                            Description = "Különálló nappalis apartman teraszkijárattal.",
+                            Name = "Apartman",
+                            PricePerNight = 40000.0
                         });
                 });
 
