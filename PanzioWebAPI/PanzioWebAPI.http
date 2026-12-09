@@ -1,0 +1,6 @@
+@PanzioWebAPI_HostAddress = http://localhost:5116
+
+GET {{PanzioWebAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
