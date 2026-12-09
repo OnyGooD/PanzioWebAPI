@@ -16,7 +16,7 @@ public class GuestsController : ControllerBase
 
     // GET: api/Guest
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<GuestDto>>> GetGuest()
+    public async Task<ActionResult<IEnumerable<GuestDto>>> GetGuests()
     {
         var guests = await _context.Guests.OrderBy(x => x.Name).ToListAsync();
         return Ok(guests.Select(ToDto).ToList());
@@ -39,43 +39,51 @@ public class GuestsController : ControllerBase
     // PUT: api/Guest/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutGuest(int? id, Guest guest)
+    public async Task<IActionResult> PutGuest(int? id, SaveGuestDto dto)
     {
-        if (id != guest.Id)
+        var guest = await _context.Guests.FindAsync(id);
+        if (guest == null)
         {
-            return BadRequest();
+            return NotFound(id);
         }
 
-        _context.Entry(guest).State = EntityState.Modified;
-
-        try
+        var email = dto.Email.Trim();
+        if (await _context.Guests.AnyAsync(x => x.Email == email && x.Id != id))
         {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!GuestExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+            return Problem(detail: $"Már létezik vendég a(z) '{email}' e-mail címmel.", statusCode: StatusCodes.Status409Conflict);
         }
 
-        return NoContent();
+        guest.Name = dto.Name.Trim();
+        guest.Email = email;
+        guest.Phone = dto.Phone;
+
+        await _context.SaveChangesAsync();
+        return Ok(ToDto(guest));
     }
 
     // POST: api/Guest
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Guest>> PostGuest(Guest guest)
+    public async Task<ActionResult<GuestDto>> PostGuest(SaveGuestDto dto)
     {
-        _context.Guests.Add(guest);
-        await _context.SaveChangesAsync();
+        var email = dto.Email.Trim();
+        if (await _context.Guests.AnyAsync(x => x.Email == email))
+        {
+            return Problem(detail: $"Már létezik vendég a(z) '{email}' e-mail címmel.", statusCode: StatusCodes.Status409Conflict);
+        }
 
-        return CreatedAtAction("GetGuest", new { id = guest.Id }, guest);
+        var guest = new Guest
+        {
+            Name = dto.Name.Trim(),
+            Email = email,
+            Phone = dto.Phone,
+            RegisteredAt = DateTime.Now
+        };
+
+        _context.Guests.Add(guest);
+        await _context  .SaveChangesAsync();
+
+        return CreatedAtAction(nameof(GetGuest), new { id = guest.Id }, ToDto(guest));
     }
 
     // DELETE: api/Guest/5
@@ -87,16 +95,15 @@ public class GuestsController : ControllerBase
         {
             return NotFound();
         }
+        if (await _context.Bookings.AnyAsync(x => x.GuestId == id))
+        {
+            return Problem(detail: "A vendég nem törölhető, mert tartoznak hozzá foglalások.", statusCode: StatusCodes.Status409Conflict);
+        }
 
         _context.Guests.Remove(guest);
         await _context.SaveChangesAsync();
 
         return NoContent();
-    }
-
-    private bool GuestExists(int? id)
-    {
-        return _context.Guests.Any(e => e.Id == id);
     }
     private static GuestDto ToDto(Guest guest)
     {
