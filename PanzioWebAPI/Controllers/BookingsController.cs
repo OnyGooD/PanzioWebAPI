@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PanzioWebAPI.Data;
 using PanzioWebAPI.DTOs;
+using PanzioWebAPI.DTOs.Queries;
 using PanzioWebAPI.Models;
 using System.Linq.Expressions;
 
@@ -29,16 +30,78 @@ public class BookingsController : ControllerBase
         _context = context;
     }
 
+    private static readonly string[] SortFields = { "checkin", "checkout", "totalprice", "createdat", "guestname", "roomnumber" };
+
     // GET: api/Booking
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<BookingDto>>> GetBookings()
+    public async Task<ActionResult<PagedResultDto<BookingDto>>> GetBookings([FromQuery] BookingQueryDto filter)
     {
-        var bookings = await _context.Bookings
-        .OrderByDescending(x => x.CheckIn)
-        .Select(ToDto)
-        .ToListAsync();
+        if (filter.From != null && filter.To != null && filter.To <= filter.From)
+        {
+            ModelState.AddModelError(nameof(filter.To), "A záró dátumnak a kezdő dátumnál későbbinek kell lennie.");
+            return ValidationProblem(ModelState);
+        }
 
-        return Ok(bookings);
+        if (filter.Status != null && !BookingStatuses.All.Contains(filter.Status))
+        {
+            ModelState.AddModelError(nameof(filter.Status), $"Érvénytelen állapot. Lehetséges értékek: {string.Join(", ", BookingStatuses.All)}.");
+            return ValidationProblem(ModelState);
+        }
+
+        var sortBy = filter.SortBy.ToLowerInvariant();
+        if (!SortFields.Contains(sortBy))
+        {
+            ModelState.AddModelError(nameof(filter.SortBy), "Érvénytelen rendezési mező. Lehetséges értékek: checkIn, checkOut, totalPrice, createdAt, guestName, roomNumber.");
+            return ValidationProblem(ModelState);
+        }
+
+        var direction = filter.SortDirection.ToLowerInvariant();
+        if (direction != "asc" && direction != "desc")
+        {
+            ModelState.AddModelError(nameof(filter.SortDirection), "A rendezési irány asc vagy desc lehet.");
+            return ValidationProblem(ModelState);
+        }
+
+        var bookings = _context.Bookings.AsQueryable();
+
+        if (filter.From != null)
+        {
+            var from = filter.From.Value;
+            bookings = bookings.Where(x => x.CheckOut > from);
+        }
+
+        if (filter.To != null)
+        {
+            var to = filter.To.Value;
+            bookings = bookings.Where(x => x.CheckIn < to);
+        }
+
+        if (filter.Status != null)
+        {
+            bookings = bookings.Where(x => x.Status == filter.Status);
+        }
+
+        if (filter.GuestId != null)
+        {
+            bookings = bookings.Where(x => x.GuestId == filter.GuestId);
+        }
+
+        var totalCount = await bookings.CountAsync();
+
+        var items = await ApplySort(bookings, sortBy, direction == "desc")
+            .ThenBy(x => x.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(ToDto)
+            .ToListAsync();
+
+        return Ok(new PagedResultDto<BookingDto>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            Page = filter.Page,
+            PageSize = filter.PageSize
+        });
     }
 
     // GET: api/Booking/5
@@ -243,6 +306,18 @@ public class BookingsController : ControllerBase
         }
 
         return (room, null);
+    }
+    private static IOrderedQueryable<Booking> ApplySort(IQueryable<Booking> bookings, string sortBy, bool descending)
+    {
+        return sortBy switch
+        {
+            "checkout" => descending ? bookings.OrderByDescending(x => x.CheckOut) : bookings.OrderBy(x => x.CheckOut),
+            "totalprice" => descending ? bookings.OrderByDescending(x => x.TotalPrice) : bookings.OrderBy(x => x.TotalPrice),
+            "createdat" => descending ? bookings.OrderByDescending(x => x.CreatedAt) : bookings.OrderBy(x => x.CreatedAt),
+            "guestname" => descending ? bookings.OrderByDescending(x => x.Guest.Name) : bookings.OrderBy(x => x.Guest.Name),
+            "roomnumber" => descending ? bookings.OrderByDescending(x => x.Room.Number) : bookings.OrderBy(x => x.Room.Number),
+            _ => descending ? bookings.OrderByDescending(x => x.CheckIn) : bookings.OrderBy(x => x.CheckIn)
+        };
     }
     private static decimal CalculateTotalPrice(Room room, DateOnly checkIn, DateOnly checkOut)
     {
