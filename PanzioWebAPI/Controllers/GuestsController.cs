@@ -30,7 +30,7 @@ public class GuestsController : ControllerBase
 
         if (guest == null)
         {
-            return NotFound();
+            return NotFoundProblem(id);
         }
 
         return Ok(ToDto(guest));
@@ -39,12 +39,12 @@ public class GuestsController : ControllerBase
     // PUT: api/Guest/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutGuest(int? id, SaveGuestDto dto)
+    public async Task<IActionResult> PutGuest(int id, SaveGuestDto dto)
     {
         var guest = await _context.Guests.FindAsync(id);
         if (guest == null)
         {
-            return NotFound(id);
+            return NotFoundProblem(id);
         }
 
         var email = dto.Email.Trim();
@@ -88,12 +88,12 @@ public class GuestsController : ControllerBase
 
     // DELETE: api/Guest/5
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteGuest(int? id)
+    public async Task<IActionResult> DeleteGuest(int id)
     {
         var guest = await _context.Guests.FindAsync(id);
         if (guest == null)
         {
-            return NotFound();
+            return NotFoundProblem(id);
         }
         if (await _context.Bookings.AnyAsync(x => x.GuestId == id))
         {
@@ -104,6 +104,10 @@ public class GuestsController : ControllerBase
         await _context.SaveChangesAsync();
 
         return NoContent();
+    }
+    private ObjectResult NotFoundProblem(int id)
+    {
+        return Problem(detail: $"Nem létezik vendég a(z) {id} azonosítóval.", statusCode: StatusCodes.Status404NotFound);
     }
     private static GuestDto ToDto(Guest guest)
     {
