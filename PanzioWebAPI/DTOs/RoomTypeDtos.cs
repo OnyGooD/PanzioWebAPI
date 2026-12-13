@@ -23,5 +23,6 @@ public class SaveRoomTypeDto
     [Range(0.01, 10000000, ErrorMessage = "Az éjszakánkénti árnak pozitívnak kell lennie.")]
     public decimal PricePerNight { get; set; }
 
+    [StringLength(500, ErrorMessage = "A leírás legfeljebb 500 karakter lehet.")]
     public string? Description { get; set; }
 }
