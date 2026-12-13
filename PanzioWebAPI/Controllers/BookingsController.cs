@@ -8,6 +8,9 @@ using System.Linq.Expressions;
 
 [Route("api/[controller]")]
 [ApiController]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
 public class BookingsController : ControllerBase
 {
     private static readonly Expression<Func<Booking, BookingDto>> ToDto = x => new BookingDto

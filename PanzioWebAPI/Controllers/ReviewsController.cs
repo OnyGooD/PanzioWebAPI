@@ -9,6 +9,9 @@ namespace PanzioWebAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
 public class ReviewsController : ControllerBase
 {
     private static readonly Expression<Func<Review, ReviewDto>> ToDto = x => new ReviewDto

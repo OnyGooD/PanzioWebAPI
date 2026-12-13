@@ -6,6 +6,8 @@ using PanzioWebAPI.DTOs;
 
 [Route("api/[controller]")]
 [ApiController]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
 public class GuestsController : ControllerBase
 {
     private readonly PanzioDbContext _context;

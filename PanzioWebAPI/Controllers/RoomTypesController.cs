@@ -8,6 +8,8 @@ namespace PanzioWebAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
 public class RoomTypesController : ControllerBase
 {
     private readonly PanzioDbContext _db;
